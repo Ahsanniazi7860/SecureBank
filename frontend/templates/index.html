@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include 'partials/head.html' %}
+  <title>{{ brand }} · {{ tagline }}</title>
+  <meta name="description" content="{{ brand }} is a simulated digital bank that protects sessions with continuous behavioural authentication and AI anomaly detection.">
+</head>
+<body class="lp antialiased" data-bs-theme="dark">
+{% include 'partials/flash.html' %}
+<nav class="navbar navbar-expand-lg lp-nav">
+  <div class="container-xl">
+    <a class="navbar-brand fw-bold text-white d-flex align-items-center" href="#home"><img class="brand-mark" src="{{ url_for('static', filename='images/branding/symbol-dark.svg') }}" alt="">{{ brand }}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#lpnav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="lpnav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="#security">Security</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-teal">Get Started</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="lp-hero" id="home">
+  <div class="container-xl position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="trust-pill mb-4 d-inline-block"><i class="bi bi-flask me-1"></i>Simulated bank for demonstration</span>
+        <h1>{{ tagline }}</h1>
+        <p class="lp-sub my-4">Behavior-based continuous authentication for digital banking.</p>
+        <div class="d-flex flex-wrap gap-3 mb-5">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-teal btn-lg px-4">Get Started</a>
+          <a href="#security" class="btn btn-outline-light btn-lg px-4">Explore Security</a>
+        </div>
+        <div class="d-flex flex-wrap gap-3">
+          <div class="lp-stat"><b>9</b><span>behaviour signals analysed</span></div>
+          <div class="lp-stat"><b>3</b><span>adaptive risk levels</span></div>
+          <div class="lp-stat"><b>0</b><span>keystrokes or passwords stored</span></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hv-card hv-phone hv-float">
+            <div class="d-flex justify-content-between align-items-center mb-3"><span class="small" style="color:#9fb4d1">Good evening, Ayesha</span><i class="bi bi-bell"></i></div>
+            <div style="background:linear-gradient(135deg,#062B52,#087DAB);border-radius:16px;padding:1rem">
+              <div class="small" style="color:#c6dcf0">Available balance</div>
+              <div class="bal">PKR 185,400.00</div>
+              <div class="small mt-1" style="color:#9ff0e0"><i class="bi bi-shield-check"></i> Session protected</div>
+            </div>
+            <div class="mt-3 small">
+              <div class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle"><span><i class="bi bi-lightning-charge me-2 text-warning"></i>LESCO bill</span><b>- 8,420</b></div>
+              <div class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle"><span><i class="bi bi-phone me-2 text-info"></i>Mobile top-up</span><b>- 500</b></div>
+              <div class="d-flex justify-content-between py-2"><span><i class="bi bi-arrow-down-left me-2 text-success"></i>Salary</span><b class="text-success">+ 92,000</b></div>
+            </div>
+          </div>
+          <div class="hv-card hv-float" style="left:-10px;top:300px;width:215px;animation-delay:-2s">
+            <div class="small mb-1" style="color:#9fb4d1">Typing rhythm</div>
+            <svg viewBox="0 0 200 54" width="100%" role="img" aria-label="Typing rhythm waveform"><polyline fill="none" stroke="#00D6B5" stroke-width="2.2" stroke-linejoin="round" points="0,38 14,30 28,36 42,18 56,28 70,12 84,30 98,22 112,34 126,16 140,26 154,10 168,24 182,18 200,28"/><polyline fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.4" points="0,44 20,40 40,42 60,36 80,40 100,38 120,42 140,36 160,40 180,38 200,40"/></svg>
+            <div class="d-flex justify-content-between align-items-center mt-1"><span class="small">Risk score</span><span class="risk-chip risk-low">12 · Low</span></div>
+          </div>
+          <div class="hv-card hv-float" style="right:0;top:0;width:200px;animation-delay:-4s">
+            <div class="d-flex gap-2 align-items-center"><span class="stat-icon ic-teal" style="width:38px;height:38px"><i class="bi bi-fingerprint"></i></span><div><div class="fw-semibold small">Behaviour check</div><div class="small" style="color:#9ff0e0">Matches normal range</div></div></div>
+          </div>
+          <div class="hv-card hv-float" style="right:0;top:350px;width:205px;animation-delay:-1s">
+            <div class="small mb-2" style="color:#9fb4d1">Extra verification, only when needed</div>
+            <div class="d-flex gap-1">{% for i in range(6) %}<span style="flex:1;height:34px;border-radius:8px;border:1px solid rgba(0,214,181,.4);background:rgba(0,214,181,.08);display:grid;place-items:center">{{ '•' if i < 4 else '' }}</span>{% endfor %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="lp-section lp-light" id="about">
+  <div class="container-xl">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <h2>A password proves what you know. Your behaviour shows how you use it.</h2>
+        <p class="text-secondary fs-4 mt-3">{{ brand }} keeps checking a signed-in session in the background. If the pattern of interaction changes sharply, it asks for extra verification instead of waiting for a problem.</p>
+      </div>
+      <div class="col-lg-7"><div class="row g-3">
+        <div class="col-sm-6"><div class="lp-card"><div class="lp-icon"><i class="bi bi-toggle-on"></i></div><h4>Your choice</h4><p class="text-secondary mb-0">Session protection is optional. Turn it off or delete your behaviour data at any time.</p></div></div>
+        <div class="col-sm-6"><div class="lp-card"><div class="lp-icon"><i class="bi bi-currency-exchange"></i></div><h4>Fully simulated</h4><p class="text-secondary mb-0">Balances, transfers, bills and cards are demo data in PKR. Nothing connects to a real financial network.</p></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-section" style="background:#031225">
+  <div class="container-xl">
+    <div class="text-center mb-5"><h2>How continuous authentication works</h2><p class="lp-sub mx-auto">Four steps repeat every few seconds for as long as you are signed in.</p></div>
+    <div class="lp-flow lp-light" style="background:transparent">
+      <div class="step"><div class="lp-icon"><i class="bi bi-activity"></i></div><h5>Observe</h5><p class="text-secondary mb-0">Your browser measures timing patterns such as the gap between key presses and clicks.</p></div>
+      <div class="step"><div class="lp-icon"><i class="bi bi-cpu"></i></div><h5>Analyse</h5><p class="text-secondary mb-0">An Isolation Forest model compares each batch with the range of normal behaviour.</p></div>
+      <div class="step"><div class="lp-icon"><i class="bi bi-speedometer2"></i></div><h5>Assess</h5><p class="text-secondary mb-0">The risk engine combines the model output with your own baseline into a 0 to 100 score.</p></div>
+      <div class="step"><div class="lp-icon"><i class="bi bi-shield-check"></i></div><h5>Respond</h5><p class="text-secondary mb-0">Low risk continues. Higher risk asks for a one-time code before sensitive actions.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-section lp-light" id="features">
+  <div class="container-xl">
+    <div class="text-center mb-5"><h2>A complete digital banking experience</h2><p class="text-secondary fs-4">Everyday banking, with a security layer that notices the unusual.</p></div>
+    <div class="row g-4">
+      {% for icon, t, d in [
+        ('bi-send','Transfers & beneficiaries','Move money between your accounts, to {{ brand }} customers or to other banks, with a confirmation step and receipt.'),
+        ('bi-receipt','Bill payments','Electricity, gas, water, internet, education fees and postpaid mobile bills, with payment history.'),
+        ('bi-credit-card-2-front','Virtual cards','Freeze, set daily limits and switch online payments on or off. Card numbers stay masked.'),
+        ('bi-qr-code-scan','QR payments','Show your own QR code, scan a merchant code and confirm the payment.'),
+        ('bi-phone','Mobile top-up','Jazz, Zong, Ufone and Telenor recharge plus data packages, all simulated.'),
+        ('bi-pie-chart','Spending insight','Automatic categories, monthly analytics, budgets and savings goals.')] %}
+      <div class="col-md-6 col-lg-4"><div class="lp-card"><div class="lp-icon"><i class="bi {{ icon }}"></i></div><h4>{{ t }}</h4><p class="text-secondary mb-0">{{ d }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="lp-section lp-dark" id="security" style="background:linear-gradient(180deg,#04172F,#062B52)">
+  <div class="container-xl">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <h2>AI-powered security that stays out of the way</h2>
+        <p class="lp-sub mt-3">The model looks at nine timing and activity signals. It learns what unusual looks like and reports how far a session drifts from normal.</p>
+        <div class="row g-2 mt-3">
+          {% for s in ['Typing interval','Typing rhythm','Typing speed','Click interval','Click rhythm','Navigation rate','Time on page','Idle share','Interaction rate'] %}
+          <div class="col-6"><div class="trust-pill w-100"><i class="bi bi-check2 text-info me-1"></i>{{ s }}</div></div>{% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <h4 class="mb-3 text-white">Risk assessment</h4>
+        <div class="row g-3">
+          <div class="col-md-4"><div class="tier low"><span class="risk-chip risk-low">Low</span><h5 class="mt-3 text-dark">Continue as normal</h5><p class="text-secondary mb-0 small">Behaviour sits within the normal range. No interruption.</p></div></div>
+          <div class="col-md-4"><div class="tier medium"><span class="risk-chip risk-medium">Medium</span><h5 class="mt-3 text-dark">Verify to continue</h5><p class="text-secondary mb-0 small">Moderate deviation. A one-time code is required for sensitive actions.</p></div></div>
+          <div class="col-md-4"><div class="tier high"><span class="risk-chip risk-high">High</span><h5 class="mt-3 text-dark">Restrict and verify</h5><p class="text-secondary mb-0 small">Strong deviation. Sensitive actions pause until you verify. Recovery is built in.</p></div></div>
+        </div>
+        <p class="lp-dark mt-3 small" style="color:rgba(255,255,255,.6)">The 0 to 100 score is a prototype indicator, not a calibrated fraud probability. An unusual pattern is not proof of unauthorised access.</p>
+      </div>
+    </div>
+
+    <div class="row g-5 mt-4 align-items-center">
+      <div class="col-lg-5"><h2>Protection in layers</h2><p class="lp-sub mt-3">Behavioural AI is one layer. Traditional web security sits around it as a separate line of defence.</p></div>
+      <div class="col-lg-7"><div class="layers">
+        <div class="layer"><i class="bi bi-bricks"></i><div><strong>Web application firewall</strong><small>Nginx with OWASP ModSecurity and Core Rule Set</small></div></div>
+        <div class="layer"><i class="bi bi-file-earmark-lock2"></i><div><strong>Secure headers</strong><small>Content Security Policy, HSTS in HTTPS, clickjacking protection</small></div></div>
+        <div class="layer"><i class="bi bi-speedometer"></i><div><strong>Rate limiting and CSRF protection</strong><small>Brute-force limits, anti-forgery tokens on every state change</small></div></div>
+        <div class="layer"><i class="bi bi-person-lock"></i><div><strong>Authentication and access control</strong><small>Hashed passwords, server-side sessions, user and admin roles</small></div></div>
+        <div class="layer ai"><i class="bi bi-fingerprint"></i><div><strong>Behavioural AI</strong><small>Continuous anomaly detection with adaptive verification</small></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-section lp-light">
+  <div class="container-xl">
+    <div class="text-center mb-5"><h2>Privacy and data protection</h2><p class="text-secondary fs-4">We collect the least data needed to notice a change.</p></div>
+    <div class="row g-4">
+      <div class="col-md-6"><div class="lp-card"><h4><i class="bi bi-check-circle-fill text-success me-2"></i>What we measure</h4>
+        <ul class="text-secondary mb-0 ps-3"><li>Time gaps between key presses and between clicks</li><li>How often you move between pages and how long you stay</li><li>Idle time and overall interaction rate</li><li>Only as small, aggregated batches</li></ul></div></div>
+      <div class="col-md-6"><div class="lp-card"><h4><i class="bi bi-x-circle-fill text-danger me-2"></i>What we never record</h4>
+        <ul class="text-secondary mb-0 ps-3"><li>Which keys you press, passwords, PINs or any typed text</li><li>Password, PIN and one-time-code fields (excluded entirely)</li><li>Mouse coordinates or screen content</li><li>Real card, bank or identity documents</li></ul></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-section lp-light" id="faq">
+  <div class="container-xl" style="max-width:820px">
+    <h2 class="mb-4">Frequently asked questions</h2>
+    {% for q, a in [
+      ('Is this a real bank?', 'No. It is an academic simulation and never processes real money.'),
+      ('Do you record what I type?', 'No. Only timing numbers are measured, and only if you turn session protection on.'),
+      ('Can I turn monitoring off?', 'Yes. Use the Security centre to turn it off or delete your behaviour data.'),
+      ('Does it prevent all fraud?', 'No. It can ask for extra verification when activity looks unusual, and it can be wrong.')] %}
+    <details class="lp-card mb-2"><summary class="fw-semibold">{{ q }}</summary><p class="text-secondary mt-2 mb-0">{{ a }}</p></details>
+    {% endfor %}
+  </div>
+</section>
+
+<footer class="lp-footer">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-md-5"><div class="d-flex align-items-center text-white fw-bold mb-2"><img class="brand-mark" src="{{ url_for('static', filename='images/branding/symbol-dark.svg') }}" alt="">{{ brand }}</div>
+        <p>{{ tagline }}</p></div>
+      <div class="col-md-3"><div class="text-white fw-semibold mb-2">Explore</div><div class="d-grid gap-1"><a href="#features">Features</a><a href="#security">Security</a><a href="{{ url_for('main.privacy') }}">Privacy and monitoring</a></div></div>
+      <div class="col-md-4"><div class="text-white fw-semibold mb-2">Please note</div><p class="mb-0">This is an academic simulation. It is not a real bank and never processes real money, passwords, PINs or card details.</p></div>
+    </div>
+    <hr class="border-secondary mt-4"><div class="small">© {{ 2026 }} {{ brand }}. Academic simulation.</div>
+  </div>
+</footer>
+{% include 'partials/scripts_core.html' %}
+</body>
+</html>

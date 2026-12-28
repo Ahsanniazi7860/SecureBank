@@ -1,0 +1,55 @@
+{% macro risk_chip(level) -%}
+<span class="risk-chip risk-{{ level }}">{{ {'low':'Low risk','medium':'Medium risk','high':'High risk'}[level] }}</span>
+{%- endmacro %}
+
+{% macro status_pill(status) -%}
+<span class="status-pill st-{{ status }}">{{ status|pretty }}</span>
+{%- endmacro %}
+
+{% macro empty(icon, title, text) -%}
+<div class="empty-state"><i class="bi {{ icon }}"></i><h4>{{ title }}</h4><p class="mb-0">{{ text }}</p></div>
+{%- endmacro %}
+
+{% macro stat(icon, tone, value, label, extra='') -%}
+<div class="card card-body"><div class="stat-tile">
+  <span class="stat-icon ic-{{ tone }}"><i class="bi {{ icon }}"></i></span>
+  <div><div class="stat-value">{{ value }}</div><div class="stat-label">{{ label }}</div>{{ extra }}</div>
+</div></div>
+{%- endmacro %}
+
+{% macro tx_icon(t) -%}
+{% set m = {'own_transfer':('bi-arrow-left-right','ic-blue'),'bank_transfer':('bi-send','ic-blue'),'interbank_transfer':('bi-bank','ic-blue'),
+ 'bill_payment':('bi-receipt','ic-amber'),'mobile_topup':('bi-phone','ic-teal'),'qr_payment':('bi-qr-code','ic-teal'),
+ 'card_purchase':('bi-credit-card-2-front','ic-red'),'deposit':('bi-box-arrow-in-down','ic-green'),'savings_goal':('bi-piggy-bank','ic-green')} %}
+{% set i = m.get(t.transaction_type, ('bi-cash','ic-blue')) %}
+<span class="tx-icon {{ i[1] }}"><i class="bi {{ i[0] }}"></i></span>
+{%- endmacro %}
+
+{% macro tx_row(t) -%}
+<div class="d-flex align-items-center gap-3 py-2">
+  {{ tx_icon(t) }}
+  <div class="flex-fill min-w-0">
+    <div class="fw-semibold text-truncate">{{ t.description }}</div>
+    <div class="text-secondary small">{{ t.created_at|dt('%d %b, %I:%M %p') }} · {{ t.transaction_type|pretty }}</div>
+  </div>
+  <div class="text-end">
+    <div class="{{ 'amt-credit' if t.direction == 'credit' else 'amt-debit' }}">{{ '+' if t.direction == 'credit' else '-' }}{{ t.amount|money }}</div>
+    {{ status_pill(t.transaction_status) }}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro account_select(name, accounts, id=None) -%}
+<select class="form-select" name="{{ name }}" id="{{ id or name }}">
+  {% for a in accounts %}<option value="{{ a.id }}" data-balance="{{ a.balance }}">{{ a.account_type|title }} · {{ a.account_number[-4:] }} · {{ a.balance|money }}</option>{% endfor %}
+</select>
+{%- endmacro %}
+
+{% macro field(f, hint='') -%}
+<div class="mb-3">
+  <label class="form-label" for="{{ f.id }}">{{ f.label.text }}</label>
+  {{ f(class_='form-control' ~ (' is-invalid' if f.errors else ''), **kwargs) }}
+  {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  {% if hint %}<div class="form-hint">{{ hint }}</div>{% endif %}
+</div>
+{%- endmacro %}

@@ -1,0 +1,36 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import account_select, empty %}
+{% block title %}Spending & goals{% endblock %}{% block page_id %}analytics{% endblock %}{% block page_title %}Spending, budgets & goals{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header"><h3 class="card-title">Spending by category (this month)</h3></div><div class="card-body"><div style="position:relative;height:270px"><canvas id="chart-categories" aria-label="Spending by category"></canvas></div>
+    <div id="categories-empty" class="empty-state d-none"><i class="bi bi-pie-chart"></i><h4>No spending yet</h4><p class="mb-0">Payments are categorised automatically.</p></div></div></div></div>
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header"><h3 class="card-title">Monthly trend</h3></div><div class="card-body"><div style="position:relative;height:270px"><canvas id="chart-series" aria-label="Income and spending by month"></canvas></div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header"><h3 class="card-title">Monthly budgets</h3><div class="card-actions"><button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#budgetModal"><i class="bi bi-plus-lg me-1"></i>Set budget</button></div></div>
+    <div class="card-body">{% for b in budgets %}
+      <div class="mb-3" id="budget-{{ b.id }}"><div class="d-flex justify-content-between"><b>{{ b.category|title }}</b><span class="small text-secondary">{{ b.spent|money }} of {{ b.limit|money }}
+        <button class="btn btn-sm btn-link text-danger p-0 ms-2" data-del-budget="{{ b.id }}" aria-label="Delete budget {{ b.category }}"><i class="bi bi-x-lg"></i></button></span></div>
+        <div class="progress mt-1"><div class="progress-bar bg-{{ b.state }}" style="width: {{ [b.pct,100]|min }}%"></div></div>
+        {% if b.pct >= 100 %}<div class="small text-danger mt-1">Over budget by {{ (b.spent - b.limit)|money }}</div>{% elif b.pct >= 80 %}<div class="small text-warning mt-1">{{ b.pct|round|int }}% used - nearing your limit</div>{% endif %}</div>
+    {% else %}{{ empty('bi-bullseye','No budgets yet','Set a monthly limit for a category to track it.') }}{% endfor %}</div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header"><h3 class="card-title">Savings goals</h3><div class="card-actions"><button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#goalModal"><i class="bi bi-plus-lg me-1"></i>New goal</button></div></div>
+    <div class="card-body">{% for g in goals %}{% set pct = (g.saved_amount / g.target_amount * 100)|float %}
+      <div class="mb-4"><div class="d-flex justify-content-between"><b>{{ g.name }}</b>{% if g.status == 'completed' %}<span class="status-pill st-completed">Reached</span>{% else %}<span class="small text-secondary">{{ pct|round|int }}%</span>{% endif %}</div>
+        <div class="progress my-1"><div class="progress-bar bg-success" style="width: {{ [pct,100]|min }}%"></div></div>
+        <div class="d-flex justify-content-between small text-secondary"><span>{{ g.saved_amount|money }} of {{ g.target_amount|money }}{% if g.target_date %} · by {{ g.target_date.strftime('%b %Y') }}{% endif %}</span>
+          <span>{% if g.status == 'active' %}<button class="btn btn-sm btn-outline-primary py-0" data-add-funds="{{ g.id }}" data-name="{{ g.name }}">Add funds</button>{% endif %}
+          <button class="btn btn-sm btn-link text-danger py-0" data-del-goal="{{ g.id }}" aria-label="Delete goal {{ g.name }}"><i class="bi bi-trash"></i></button></span></div></div>
+    {% else %}{{ empty('bi-piggy-bank','No goals yet','Create a goal and move money towards it.') }}{% endfor %}</div></div></div>
+</div>
+<div class="modal fade" id="budgetModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h4 class="modal-title">Set a monthly budget</h4><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><label class="form-label" for="bud-cat">Category</label><select class="form-select mb-3" id="bud-cat">{% for c in categories %}<option value="{{ c }}">{{ c|title }}</option>{% endfor %}</select>
+  <label class="form-label" for="bud-limit">Monthly limit (PKR)</label><input class="form-control" id="bud-limit" inputmode="numeric" placeholder="20000"></div>
+  <div class="modal-footer"><button class="btn btn-primary" id="bud-save">Save budget</button></div></div></div></div>
+<div class="modal fade" id="goalModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h4 class="modal-title">New savings goal</h4><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><label class="form-label" for="goal-name">Goal name</label><input class="form-control mb-3" id="goal-name" maxlength="80" placeholder="e.g. Family trip">
+  <label class="form-label" for="goal-target">Target (PKR)</label><input class="form-control mb-3" id="goal-target" inputmode="numeric" placeholder="100000">
+  <label class="form-label" for="goal-date">Target date (optional)</label><input type="date" class="form-control" id="goal-date"></div>
+  <div class="modal-footer"><button class="btn btn-primary" id="goal-save">Create goal</button></div></div></div></div>
+<div hidden id="goal-accounts">{{ account_select('goal-from', accounts) }}</div>
+{% endblock %}

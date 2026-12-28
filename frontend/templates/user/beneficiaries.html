@@ -1,0 +1,21 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import empty %}
+{% block title %}Beneficiaries{% endblock %}{% block page_id %}beneficiaries{% endblock %}{% block page_title %}Beneficiaries{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header"><h3 class="card-title">Saved beneficiaries</h3></div>
+    {% if beneficiaries %}<div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>Name</th><th>Bank</th><th>Account</th><th></th></tr></thead><tbody>
+      {% for b in beneficiaries %}<tr id="ben-{{ b.id }}"><td><div class="fw-semibold">{{ b.name }}</div>{% if b.nickname %}<div class="small text-secondary">{{ b.nickname }}</div>{% endif %}</td>
+        <td>{{ b.bank_name }}</td><td class="mono">{{ b.account_number[:4] }}••••{{ b.account_number[-4:] }}</td>
+        <td class="text-end"><button class="btn btn-sm btn-outline-danger" data-delete-ben="{{ b.id }}" data-name="{{ b.name }}" aria-label="Delete {{ b.name }}"><i class="bi bi-trash"></i></button></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="card-body">{{ empty('bi-people','No beneficiaries yet','Add someone using the form to start sending money.') }}</div>{% endif %}</div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header"><h3 class="card-title">Add beneficiary</h3></div><div class="card-body">
+    <form id="ben-form" novalidate>
+      <div class="mb-3"><label class="form-label" for="b-bank">Bank</label><select class="form-select" id="b-bank">{% for b in banks %}<option>{{ b }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label" for="b-name">Account holder name</label><input class="form-control" id="b-name" maxlength="80" autocomplete="off"></div>
+      <div class="mb-3"><label class="form-label" for="b-acct">Account number</label><input class="form-control mono" id="b-acct" maxlength="30" autocomplete="off" placeholder="PK36SBAI...">
+        <div class="form-hint">{{ brand }} numbers are checked against our records. Other banks are simulated.</div></div>
+      <div class="mb-3"><label class="form-label" for="b-nick">Nickname (optional)</label><input class="form-control" id="b-nick" maxlength="40"></div>
+      <button class="btn btn-primary w-100" type="submit">Save beneficiary</button>
+    </form></div></div></div>
+</div>
+{% endblock %}

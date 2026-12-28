@@ -1,0 +1,14 @@
+{% from 'macros.html' import empty %}
+{% set icons = {'transaction':('bi-arrow-left-right','ic-blue'),'login':('bi-box-arrow-in-right','ic-teal'),'security':('bi-shield-exclamation','ic-red'),'receipt':('bi-receipt','ic-green'),'system':('bi-info-circle','ic-amber')} %}
+{% for n in items %}
+<div class="notif-item {{ '' if n.is_read else 'unread' }}">
+  <span class="stat-icon {{ icons[n.kind][1] }}" style="width:40px;height:40px;font-size:1.1rem"><i class="bi {{ icons[n.kind][0] }}"></i></span>
+  <div class="flex-fill">
+    <div class="fw-semibold">{{ n.title }} {% if not n.is_read %}<span class="badge bg-teal-lt ms-1" style="background:#DDF8F3;color:#079B83">New</span>{% endif %}</div>
+    <div class="text-secondary">{{ n.message }}</div>
+  </div>
+  <div class="text-secondary small text-nowrap">{{ n.created_at|dt('%d %b, %I:%M %p') }}</div>
+</div>
+{% else %}
+{{ empty('bi-bell-slash', 'You are all caught up', 'Transaction receipts, sign-in alerts and security notices will appear here.') }}
+{% endfor %}

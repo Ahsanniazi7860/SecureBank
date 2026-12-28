@@ -1,0 +1,39 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import account_select, empty %}
+{% block title %}Transfers{% endblock %}{% block page_id %}transfers{% endblock %}{% block page_title %}Transfer money{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card"><div class="card-body p-4">
+    <div class="sb-steps"><div class="sb-step current" data-step-ind="1">1. Details</div><div class="sb-step" data-step-ind="2">2. Confirm</div><div class="sb-step" data-step-ind="3">3. Receipt</div></div>
+    <div id="step-1">
+      <div class="btn-group w-100 mb-4" role="group" aria-label="Transfer type" id="kind-switch">
+        <button type="button" class="btn btn-outline-primary active" data-kind="own"><i class="bi bi-arrow-left-right me-1"></i>My accounts</button>
+        <button type="button" class="btn btn-outline-primary" data-kind="bank"><i class="bi bi-bank me-1"></i>{{ brand }}</button>
+        <button type="button" class="btn btn-outline-primary" data-kind="interbank"><i class="bi bi-globe2 me-1"></i>Other bank</button>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="tf-from">From account</label>{{ account_select('tf-from', accounts) }}</div>
+        <div class="col-md-6" id="to-own-wrap"><label class="form-label" for="tf-to">To account</label>{{ account_select('tf-to', accounts) }}</div>
+        <div class="col-md-6 d-none" id="to-ben-wrap"><label class="form-label" for="tf-ben">Beneficiary</label><select class="form-select" id="tf-ben"></select>
+          <div class="form-hint" id="ben-empty" hidden>No beneficiaries of this type yet. <a href="{{ url_for('banking.beneficiaries') }}">Add one</a>.</div></div>
+        <div class="col-md-6"><label class="form-label" for="tf-amount">Amount (PKR)</label><input class="form-control" id="tf-amount" inputmode="decimal" placeholder="0.00" autocomplete="off">
+          <div class="form-hint" id="fee-hint" hidden>Interbank fee: PKR {{ interbank_fee }}</div></div>
+        <div class="col-md-6"><label class="form-label" for="tf-note">Note (optional)</label><input class="form-control" id="tf-note" maxlength="120" placeholder="e.g. Rent"></div>
+      </div>
+      <div class="alert alert-info mt-3 mb-0 small"><i class="bi bi-shield-check me-1"></i>Transfers of PKR {{ '{:,}'.format(high_value) }} or more always need a fresh verification code.</div>
+      <button id="to-step-2" class="btn btn-primary mt-3">Continue</button>
+    </div>
+    <div id="step-2" hidden>
+      <h4 class="mb-3">Confirm your transfer</h4>
+      <dl class="row" id="confirm-summary"></dl>
+      <div class="d-flex gap-2"><button id="back-1" class="btn btn-outline-secondary">Back</button><button id="send-now" class="btn btn-primary flex-fill"><i class="bi bi-lock me-1"></i>Confirm with PIN</button></div>
+    </div>
+  </div></div></div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-header"><h3 class="card-title">Saved beneficiaries</h3><div class="card-actions"><a href="{{ url_for('banking.beneficiaries') }}">Manage</a></div></div>
+      <div class="list-group list-group-flush">{% for b in beneficiaries %}<div class="list-group-item d-flex align-items-center gap-3"><span class="avatar avatar-sm" style="background:#E0F1F8;color:#087DAB">{{ b.name[:1] }}</span><div class="min-w-0"><div class="fw-semibold text-truncate">{{ b.name }}</div><div class="small text-secondary">{{ b.bank_name }}</div></div></div>
+        {% else %}<div class="p-3">{{ empty('bi-people','No beneficiaries','Add one to send money.') }}</div>{% endfor %}</div></div>
+    <div class="card card-body small text-secondary"><b class="text-body mb-1">Good to know</b>Maximum PKR 500,000 per transfer. All transfers are simulated and may be paused if your session needs verification.</div>
+  </div>
+</div>
+<select id="ben-all" hidden aria-hidden="true">{% for b in beneficiaries %}<option value="{{ b.id }}" data-same="{{ 1 if b.is_same_bank else 0 }}">{{ b.name }} · {{ b.bank_name }} · {{ b.account_number[-4:] }}</option>{% endfor %}</select>
+{% endblock %}

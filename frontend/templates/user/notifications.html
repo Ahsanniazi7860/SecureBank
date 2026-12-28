@@ -1,0 +1,9 @@
+{% extends 'base_app.html' %}
+{% block title %}Notifications{% endblock %}{% block page_id %}notifications{% endblock %}{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<div class="card"><div class="card-header"><ul class="nav nav-pills">
+  {% for k, l in [(None,'All'),('transaction','Transactions'),('receipt','Receipts'),('login','Sign-ins'),('security','Security'),('system','System')] %}
+  <li class="nav-item"><a class="nav-link {{ 'active' if kind == k }}" href="{{ url_for('banking.notifications', kind=k) if k else url_for('banking.notifications') }}">{{ l }}</a></li>{% endfor %}</ul>
+  <div class="card-actions"><button class="btn btn-outline-secondary btn-sm" hx-post="{{ url_for('banking.notifications_read_all') }}" hx-target="#notif-list" hx-swap="innerHTML"><i class="bi bi-check2-all me-1"></i>Mark all as read</button></div></div>
+<div class="card-body py-0" id="notif-list">{% include 'partials/notification_list.html' %}</div></div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import stat, tx_row, empty, risk_chip %}
+{% block title %}Dashboard{% endblock %}{% block page_id %}dashboard{% endblock %}{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+{% set primary = accounts[0] if accounts else None %}
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="card balance-card h-100"><div class="card-body p-4" x-data="balanceToggle" data-amount="{{ total|money }}">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="label">Available balance (all accounts)</div>
+          <div class="amount mt-1"><span x-text="display">{{ total|money }}</span>
+            <button type="button" class="btn btn-sm btn-ghost ms-2 align-middle" @click="toggle" aria-label="Show or hide balance"><i :class="icon" class="bi bi-eye"></i></button></div></div>
+        <span class="badge" style="background:rgba(0,214,181,.18);color:#6ff2dc">{{ current_user.accounts[0].status|title if accounts else 'Active' }}</span>
+      </div>
+      <div class="row mt-4 g-3">
+        <div class="col-sm-6"><div class="label">Primary account</div><div class="fw-semibold mono">{{ primary.account_number|mask_account if primary else '-' }}</div></div>
+        <div class="col-sm-6"><div class="label">Last sign-in</div><div class="fw-semibold">{{ (current_user.previous_login_at or current_user.last_login_at)|dt }}</div></div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn btn-teal" href="{{ url_for('banking.transfers') }}"><i class="bi bi-send me-1"></i>Send money</a>
+        <a class="btn btn-ghost" href="{{ url_for('banking.bills') }}"><i class="bi bi-receipt me-1"></i>Pay a bill</a>
+        <a class="btn btn-ghost" href="{{ url_for('banking.accounts') }}"><i class="bi bi-wallet2 me-1"></i>Accounts</a>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-lg-5"><div class="row g-3 h-100">
+    <div class="col-6">{{ stat('bi-graph-down-arrow','teal', month_spend|money, 'Spent this month') }}</div>
+    <div class="col-6">{{ stat('bi-arrow-left-right','blue', tx_count, 'Transactions this month') }}</div>
+    <div class="col-6">{{ stat('bi-shield-check', 'green' if monitoring_on and not (risk_session and risk_session.verification_required) else 'amber', 'Verify' if risk_session and risk_session.verification_required else ('Protected' if monitoring_on else 'Off'), 'Security status') }}</div>
+    <div class="col-6"><div class="card card-body"><div class="stat-tile"><span class="stat-icon ic-amber"><i class="bi bi-speedometer2"></i></span>
+      <div><div class="stat-value"><span data-risk-score>{{ risk_session.risk_score|round|int if risk_session else 0 }}</span><small class="text-secondary fs-5">/100</small></div>
+      <div class="stat-label mb-1">Current risk level</div>{{ risk_chip(risk_session.risk_level if risk_session else 'low')|replace('class="risk-chip','data-risk-chip class="risk-chip') }}</div></div></div></div>
+  </div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  {% for ep, icon, label in [('banking.transfers','bi-send','Transfer'),('banking.bills','bi-receipt','Pay bills'),('banking.topup_page','bi-phone','Top-up'),('banking.qr_page','bi-qr-code-scan','QR pay'),('banking.cards','bi-credit-card-2-front','Cards'),('banking.analytics','bi-piggy-bank','Goals')] %}
+  <div class="col-4 col-md-2"><a class="quick-action" href="{{ url_for(ep) }}"><i class="bi {{ icon }}"></i>{{ label }}</a></div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card h-100"><div class="card-header"><h3 class="card-title">Recent activity</h3><div class="card-actions"><a href="{{ url_for('banking.transactions') }}">View all</a></div></div>
+    <div class="card-body py-2">{% for t in recent %}{{ tx_row(t) }}{% else %}{{ empty('bi-inbox','No activity yet','Transfers, bills and card payments will appear here.') }}{% endfor %}</div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header"><h3 class="card-title">Spending this month</h3></div>
+    <div class="card-body"><div style="position:relative;height:250px"><canvas id="chart-categories" aria-label="Spending by category"></canvas></div>
+      <div id="categories-empty" class="empty-state d-none"><i class="bi bi-pie-chart"></i><h4>No spending yet</h4><p class="mb-0">Make a payment to see categories here.</p></div>
+      <div class="d-flex justify-content-between mt-3 small"><span class="text-secondary">Income this month</span><b class="text-success">{{ month_income|money }}</b></div>
+      <div class="d-flex justify-content-between small"><span class="text-secondary">Spending this month</span><b>{{ month_spend|money }}</b></div></div></div></div>
+  <div class="col-12"><div class="card"><div class="card-header"><h3 class="card-title">Income vs spending, last 6 months</h3></div>
+    <div class="card-body"><div style="position:relative;height:260px"><canvas id="chart-series" aria-label="Monthly income and spending"></canvas></div></div></div></div>
+</div>
+{% endblock %}

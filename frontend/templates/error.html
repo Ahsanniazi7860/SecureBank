@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head>{% include 'partials/head.html' %}<title>{{ title }} · {{ brand }}</title></head>
+<body class="d-flex flex-column"><div class="page page-center"><div class="container-tight py-4 text-center">
+  <div class="mb-4"><img src="{{ url_for('static', filename='images/logo.svg') }}" width="56" alt="{{ brand }}"></div>
+  <div class="empty"><div class="empty-header" style="color:var(--sb-blue)">{{ code }}</div>
+    <p class="empty-title">{{ title }}</p><p class="empty-subtitle text-secondary">{{ message }}</p>
+    <div class="empty-action"><a href="{{ url_for('main.index') }}" class="btn btn-primary"><i class="bi bi-house me-1"></i>Back to home</a></div></div>
+</div></div></body></html>

@@ -1,0 +1,19 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import status_pill %}
+{% block title %}Help & support{% endblock %}{% block page_id %}support{% endblock %}{% block page_title %}Help & support{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header"><h3 class="card-title">Frequently asked questions</h3></div><div class="card-body"><div class="accordion" id="faq">
+    {% for q, a in faq %}<div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button {{ 'collapsed' if not loop.first }}" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">{{ q }}</button></h2>
+      <div id="faq{{ loop.index }}" class="accordion-collapse collapse {{ 'show' if loop.first }}" data-bs-parent="#faq"><div class="accordion-body text-secondary">{{ a }}</div></div></div>{% endfor %}</div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header"><h3 class="card-title">Submit a complaint</h3></div><div class="card-body">
+    <form method="post" action="{{ url_for('banking.support_complaint') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">Category</label><select class="form-select" name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">Subject</label><input class="form-control" name="subject" maxlength="120" required></div>
+      <div class="mb-3"><label class="form-label">Describe the issue</label><textarea class="form-control" name="message" rows="4" maxlength="2000" required></textarea></div>
+      <button class="btn btn-primary">Submit complaint</button></form></div></div></div>
+  <div class="col-12"><div class="card"><div class="card-header"><h3 class="card-title">Your complaints</h3></div>
+    {% if complaints %}<div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>Reference</th><th>Category</th><th>Subject</th><th>Submitted</th><th>Status</th></tr></thead><tbody>
+      {% for c in complaints %}<tr><td class="mono">{{ c.reference }}</td><td>{{ c.category }}</td><td>{{ c.subject }}</td><td>{{ c.created_at|dt }}</td><td>{{ status_pill(c.status) }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="card-body text-secondary">No complaints submitted. This helpdesk is simulated for the prototype.</div>{% endif %}</div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import account_select, empty, status_pill %}
+{% block title %}Bill payments{% endblock %}{% block page_id %}bills{% endblock %}{% block page_title %}Bill payments{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body p-4">
+    <h4 class="mb-3">1. Choose a bill type</h4>
+    <div class="row g-2 mb-4">{% for key, label in labels.items() %}
+      <div class="col-4 col-md-4"><div class="bill-tile" tabindex="0" role="button" data-cat="{{ key }}"><i class="bi {{ icons[key] }}"></i>{{ label }}</div></div>{% endfor %}</div>
+    <div id="bill-form" hidden>
+      <h4 class="mb-3">2. Find your bill</h4>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="bill-biller">Company</label><select class="form-select" id="bill-biller"></select></div>
+        <div class="col-md-6"><label class="form-label" for="bill-consumer">Consumer / reference number</label><input class="form-control mono" id="bill-consumer" inputmode="numeric" maxlength="14" placeholder="6 to 14 digits" autocomplete="off"></div>
+      </div>
+      <button id="bill-inquire" class="btn btn-outline-primary mt-3">Fetch bill details</button>
+      <div id="bill-result" class="mt-4" hidden>
+        <div class="card" style="background:#F0F9FD;border-color:#CFE8F3"><div class="card-body">
+          <div class="d-flex justify-content-between"><div><div class="stat-label" id="bill-name"></div><div class="stat-value" id="bill-amount"></div></div><span class="badge badge-sim align-self-start">Simulated bill</span></div>
+          <div class="small text-secondary mt-1" id="bill-meta"></div></div></div>
+        <label class="form-label mt-3" for="bill-account">Pay from</label>{{ account_select('bill-account', accounts) }}
+        <button id="bill-pay" class="btn btn-primary w-100 mt-3"><i class="bi bi-lock me-1"></i>Pay with PIN</button>
+      </div>
+    </div>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header"><h3 class="card-title">Payment history</h3></div>
+    {% if history %}<div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>Bill</th><th class="text-end">Amount</th></tr></thead><tbody>
+      {% for t in history %}<tr><td><a href="{{ url_for('banking.receipt', reference=t.reference) }}" class="fw-semibold text-decoration-none">{{ t.counterparty }}</a><div class="small text-secondary">{{ t.created_at|dt('%d %b %Y') }} · {{ t.reference }}</div></td><td class="text-end">{{ t.amount|money }}<br>{{ status_pill(t.transaction_status) }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="card-body">{{ empty('bi-receipt','No bills paid yet','Paid bills and receipts will be listed here.') }}</div>{% endif %}</div></div>
+</div>
+<select id="biller-data" hidden aria-hidden="true">{% for cat, names in billers.items() %}{% for n in names %}<option data-cat="{{ cat }}">{{ n }}</option>{% endfor %}{% endfor %}</select>
+{% endblock %}

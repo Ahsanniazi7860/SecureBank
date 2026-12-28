@@ -1,0 +1,12 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}{{ title }}{% endblock %}{% block page_id %}admin-table{% endblock %}{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card" id="admin-table-card" data-table="{{ page }}">
+  <div class="card-header"><div class="d-flex flex-wrap gap-2 align-items-center w-100"><select class="form-select form-select-sm" id="admin-filter" style="max-width:200px" aria-label="Filter" hidden></select>
+    <button class="btn btn-sm btn-outline-secondary ms-auto" id="admin-refresh"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button></div></div>
+  <div class="card-body"><table id="admin-table" class="table table-vcenter w-100"><thead><tr id="admin-head"></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="modal fade" id="eventModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h4 class="modal-title">Security event <span id="ev-id"></span></h4><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body" id="ev-body"></div><div class="modal-footer"><button class="btn btn-teal" id="ev-ack">Acknowledge alert</button></div></div></div></div>
+{% endblock %}

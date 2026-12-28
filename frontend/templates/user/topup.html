@@ -1,0 +1,23 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import account_select, empty %}
+{% block title %}Mobile top-up{% endblock %}{% block page_id %}topup{% endblock %}{% block page_title %}Mobile top-up{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body p-4">
+    <h4 class="mb-3">Operator</h4>
+    <div class="row g-2 mb-4">{% for op in operators %}<div class="col-6 col-md-3"><div class="bill-tile" tabindex="0" role="button" data-op="{{ op }}"><i class="bi bi-reception-4"></i>{{ op }}</div></div>{% endfor %}</div>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="tu-phone">Mobile number</label><input class="form-control mono" id="tu-phone" inputmode="numeric" maxlength="12" placeholder="0300 1234567" autocomplete="off"></div>
+      <div class="col-md-6"><label class="form-label" for="tu-account">Pay from</label>{{ account_select('tu-account', accounts) }}</div>
+    </div>
+    <ul class="nav nav-pills my-4" id="tu-mode"><li class="nav-item"><button class="nav-link active" data-mode="prepaid">Prepaid recharge</button></li><li class="nav-item"><button class="nav-link" data-mode="package">Packages</button></li></ul>
+    <div id="mode-prepaid"><div class="d-flex flex-wrap gap-2 mb-3">{% for a in amounts %}<button type="button" class="btn btn-outline-primary" data-amt="{{ a }}">PKR {{ '{:,}'.format(a) }}</button>{% endfor %}</div>
+      <label class="form-label" for="tu-amount">Amount (PKR 50 - 5,000)</label><input class="form-control" id="tu-amount" inputmode="numeric" style="max-width:220px" autocomplete="off"></div>
+    <div id="mode-package" hidden><div id="pkg-list" class="list-group"></div><div class="form-hint" id="pkg-hint">Choose an operator to see packages.</div></div>
+    <button id="tu-pay" class="btn btn-primary w-100 mt-4"><i class="bi bi-lock me-1"></i>Recharge with PIN</button>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header"><h3 class="card-title">Top-up history</h3></div>
+    {% if history %}<div class="list-group list-group-flush">{% for t in history %}<a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ url_for('banking.receipt', reference=t.reference) }}"><div><div class="fw-semibold">{{ t.description }}</div><div class="small text-secondary">{{ t.created_at|dt }}</div></div><b>{{ t.amount|money }}</b></a>{% endfor %}</div>
+    {% else %}<div class="card-body">{{ empty('bi-phone','No top-ups yet','Your recharges will be listed here.') }}</div>{% endif %}</div></div>
+</div>
+<div hidden id="pkg-data">{% for op, d in operators.items() %}{% for name, price in d.packages %}<span data-op="{{ op }}" data-name="{{ name }}" data-price="{{ price }}"></span>{% endfor %}{% endfor %}</div>
+{% endblock %}

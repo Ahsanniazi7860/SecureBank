@@ -1,0 +1,27 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Model performance{% endblock %}{% block page_id %}admin-model{% endblock %}{% block page_title %}Model performance{% endblock %}
+{% block content %}
+{% if metrics %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i><strong>Synthetic data.</strong> {{ metrics.data_note }}</div>
+<div class="row g-3 mb-3">
+  {% for l, v in [('Accuracy', metrics.accuracy),('Precision', metrics.precision),('Recall', metrics.recall),('F1-score', metrics.f1_score),('ROC AUC', metrics.roc_auc),('False-positive rate', metrics.false_positive_rate),('False-negative rate', metrics.false_negative_rate)] %}
+  <div class="col-6 col-md-3 col-xl"><div class="card kpi card-body" style="--k:var(--sb-teal)"><div class="stat-label">{{ l }}</div><div class="stat-value">{{ '%.1f'|format(v*100) if l != 'ROC AUC' else '%.3f'|format(v) }}{{ '%' if l != 'ROC AUC' }}</div></div></div>{% endfor %}
+  <div class="col-6 col-md-3 col-xl"><div class="card kpi card-body" style="--k:var(--sb-blue)"><div class="stat-label">Response time</div><div class="stat-value">{{ metrics.avg_prediction_latency_ms }} ms</div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">Confusion matrix</h3></div><div class="card-body">
+    <table class="table table-bordered text-center mb-2"><thead><tr><th></th><th>Predicted normal</th><th>Predicted flagged</th></tr></thead><tbody>
+      <tr><th>Actually normal</th><td>{{ metrics.confusion_matrix.tn }} <div class="small text-secondary">true negative</div></td><td>{{ metrics.confusion_matrix.fp }} <div class="small text-secondary">false positive</div></td></tr>
+      <tr><th>Actually anomalous</th><td>{{ metrics.confusion_matrix.fn }} <div class="small text-secondary">false negative</div></td><td>{{ metrics.confusion_matrix.tp }} <div class="small text-secondary">true positive</div></td></tr></tbody></table>
+    <div class="small text-secondary">{{ metrics.test_samples }} test samples ({{ metrics.normal_samples }} normal, {{ metrics.anomalous_samples }} anomalous). "Flagged" means model risk ≥ {{ thresholds[0]|int }}.</div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">Detection by severity</h3></div><div class="card-body"><div style="position:relative;height:230px"><canvas id="c-sev" data-metrics='{{ metrics|tojson }}' aria-label="Detection by severity"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">Detection by behaviour type</h3></div><div class="card-body"><div style="position:relative;height:230px"><canvas id="c-arch" aria-label="Detection by archetype"></canvas></div></div></div></div>
+</div>
+{% else %}<div class="alert alert-info">No metrics file yet. Run <code>python -m backend.ml.train_model</code>.</div>{% endif %}
+<div class="card"><div class="card-header"><h3 class="card-title">Model information</h3></div><div class="card-body"><dl class="row mb-0">
+  <dt class="col-sm-3 text-secondary fw-normal">Algorithm</dt><dd class="col-sm-9">{{ info.algorithm }} ({{ info.n_estimators }} trees)</dd>
+  <dt class="col-sm-3 text-secondary fw-normal">Trained</dt><dd class="col-sm-9">{{ info.trained_at }} on {{ info.train_samples }} synthetic normal samples</dd>
+  <dt class="col-sm-3 text-secondary fw-normal">Features</dt><dd class="col-sm-9 mono">{{ info.features|join(', ') }}</dd>
+  <dt class="col-sm-3 text-secondary fw-normal">Thresholds</dt><dd class="col-sm-9">Medium ≥ {{ thresholds[0]|int }}, High ≥ {{ thresholds[1]|int }} (configurable in .env)</dd>
+  <dt class="col-sm-3 text-secondary fw-normal">Retrain</dt><dd class="col-sm-9"><code>python -m backend.ml.train_model</code></dd></dl></div></div>
+{% endblock %}

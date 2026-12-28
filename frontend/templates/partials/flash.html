@@ -1,0 +1,3 @@
+<div id="flash-data" hidden>
+  {% with messages = get_flashed_messages(with_categories=true) %}{% for cat, msg in messages %}<span data-cat="{{ cat }}">{{ msg }}</span>{% endfor %}{% endwith %}
+</div>

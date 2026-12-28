@@ -1,0 +1,54 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import empty %}
+{% block title %}Profile & settings{% endblock %}{% block page_id %}profile{% endblock %}{% block page_title %}Profile & settings{% endblock %}
+{% block content %}
+<div class="card"><div class="card-header"><ul class="nav nav-tabs card-header-tabs" id="profile-tabs">
+  <li class="nav-item"><a class="nav-link active" href="#tab-profile" data-bs-toggle="tab">Profile</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-security" data-bs-toggle="tab">Password & PIN</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-notifications" data-bs-toggle="tab">Notifications</a></li>
+  <li class="nav-item"><a class="nav-link" href="#tab-sessions" data-bs-toggle="tab">Sessions & sign-ins</a></li></ul></div>
+<div class="card-body tab-content">
+  <div class="tab-pane active show" id="tab-profile"><div class="row g-4">
+    <div class="col-lg-6"><h4>Personal details</h4><form method="post" action="{{ url_for('banking.profile_update') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">Full name</label><input class="form-control" name="full_name" value="{{ current_user.profile.full_name }}" maxlength="80" required></div>
+      <div class="mb-3"><label class="form-label">Mobile number</label><input class="form-control" name="phone" value="{{ current_user.profile.phone or '' }}" placeholder="0300 1234567" required></div>
+      <div class="mb-3"><label class="form-label">City</label><input class="form-control" name="city" value="{{ current_user.profile.city or '' }}" maxlength="60"></div>
+      <div class="mb-3"><label class="form-label">Username</label><input class="form-control" value="{{ current_user.username }}" disabled></div>
+      <button class="btn btn-primary">Save changes</button></form></div>
+    <div class="col-lg-6"><h4>Email address</h4><p class="text-secondary">Current: <b>{{ current_user.email|mask_email }}</b></p>
+      <form method="post" action="{{ url_for('banking.profile_email_request') }}" class="mb-3"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label">New email</label><div class="input-group"><input type="email" class="form-control" name="email" required><button class="btn btn-outline-primary">Send code</button></div>
+        <div class="form-hint">A simulated verification code confirms the new address.</div></form>
+      {% if pending %}<form method="post" action="{{ url_for('banking.profile_email_confirm') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label">Code sent to {{ pending|mask_email }}</label><div class="input-group"><input class="form-control mono" name="code" maxlength="6" inputmode="numeric" data-no-monitor required><button class="btn btn-primary">Confirm change</button></div></form>{% endif %}</div>
+  </div></div>
+  <div class="tab-pane" id="tab-security"><div class="row g-4">
+    <div class="col-lg-6"><h4>Change password</h4><form method="post" action="{{ url_for('banking.profile_password') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">Current password</label><input type="password" class="form-control" name="current" autocomplete="current-password" required></div>
+      <div class="mb-3"><label class="form-label">New password</label><input type="password" class="form-control" name="new" autocomplete="new-password" required><div class="form-hint">8+ characters with a letter and a number.</div></div>
+      <div class="mb-3"><label class="form-label">Confirm new password</label><input type="password" class="form-control" name="confirm" autocomplete="new-password" required></div>
+      <button class="btn btn-primary">Update password</button></form></div>
+    <div class="col-lg-6"><h4>Demo transaction PIN</h4><form method="post" action="{{ url_for('banking.profile_pin') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">Account password</label><input type="password" class="form-control" name="current_password" autocomplete="current-password" required></div>
+      <div class="mb-3"><label class="form-label">New 4-digit PIN</label><input type="password" class="form-control" name="new_pin" maxlength="4" inputmode="numeric" autocomplete="off" required><div class="form-hint">Demo only. Never reuse a real banking PIN.</div></div>
+      <button class="btn btn-primary">Update PIN</button></form></div>
+  </div></div>
+  <div class="tab-pane" id="tab-notifications"><form method="post" action="{{ url_for('banking.profile_notifications') }}" style="max-width:520px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h4>Notification preferences</h4>
+    {% for k, t, d in [('transactions','Transaction alerts','Transfers, payments and money received'),('receipts','Payment receipts','Receipts for bills, top-ups and QR payments'),('login','Sign-in alerts','Notice when your account is accessed')] %}
+    <label class="form-check form-switch d-flex justify-content-between ps-0 py-2 border-bottom"><span><b>{{ t }}</b><div class="small text-secondary">{{ d }}</div></span><input class="form-check-input ms-3" type="checkbox" name="{{ k }}" {{ 'checked' if prefs.get(k, True) }}></label>{% endfor %}
+    <label class="form-check form-switch d-flex justify-content-between ps-0 py-2 border-bottom"><span><b>Security alerts</b><div class="small text-secondary">Always on, to keep your account safe</div></span><input class="form-check-input ms-3" type="checkbox" checked disabled></label>
+    <button class="btn btn-primary mt-3">Save preferences</button></form></div>
+  <div class="tab-pane" id="tab-sessions">
+    <div class="d-flex justify-content-between align-items-center mb-2"><h4 class="mb-0">Active sessions</h4>
+      <form method="post" action="{{ url_for('banking.profile_logout_all') }}" data-confirm="Sign out everywhere?" data-confirm-text="This ends every active session, including this one." data-confirm-btn="Sign out all"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-left me-1"></i>Log out from all sessions</button></form></div>
+    <div class="table-responsive mb-4"><table class="table table-vcenter"><thead><tr><th>Device</th><th>Network</th><th>Signed in</th><th>Last active</th><th></th></tr></thead><tbody>
+      {% for s in sessions %}<tr><td>{{ s.device }} {% if s.token == current_token %}<span class="badge bg-teal-lt" style="background:#DDF8F3;color:#079B83">This device</span>{% endif %}</td><td class="mono">{{ s.ip_masked }}</td><td>{{ s.login_time|dt }}</td><td>{{ s.last_activity|dt }}</td>
+        <td class="text-end">{% if s.token != current_token %}<form method="post" action="{{ url_for('banking.profile_terminate', sid=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">End</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    <h4>Recent sign-in activity</h4>
+    {% if history %}<div class="table-responsive"><table class="table table-vcenter"><thead><tr><th>When</th><th>Result</th><th>Device</th><th>Network</th></tr></thead><tbody>
+      {% for h in history %}<tr><td>{{ h.created_at|dt }}</td><td>{% if h.success %}<span class="status-pill st-completed">Success</span>{% else %}<span class="status-pill st-failed">{{ h.reason|pretty }}</span>{% endif %}</td><td>{{ h.device }}</td><td class="mono">{{ h.ip_masked }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{{ empty('bi-clock-history','No sign-ins yet','') }}{% endif %}
+  </div>
+</div></div>
+{% endblock %}

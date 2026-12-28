@@ -1,0 +1,21 @@
+{% extends 'base_app.html' %}
+{% block title %}Receipt{% endblock %}{% block page_id %}receipt{% endblock %}{% block page_title %}Receipt{% endblock %}
+{% block content %}
+<div class="receipt-card card"><div class="stamp">{{ r.status|upper }}</div><div class="card-body p-4">
+  <div class="text-center mb-4"><span class="stat-icon ic-green mx-auto mb-2" style="width:60px;height:60px;font-size:1.8rem"><i class="bi bi-check2-circle"></i></span>
+    <div class="stat-label">{{ r.type }}</div><div class="stat-value" style="font-size:2rem">{{ r.amount|money }}</div></div>
+  <dl class="row mb-0">
+    <dt class="col-5 text-secondary fw-normal">Reference</dt><dd class="col-7 mono">{{ r.reference }}</dd>
+    <dt class="col-5 text-secondary fw-normal">Date</dt><dd class="col-7">{{ r.date }}</dd>
+    <dt class="col-5 text-secondary fw-normal">Description</dt><dd class="col-7">{{ r.description }}</dd>
+    <dt class="col-5 text-secondary fw-normal">{{ 'Paid to' if tx.direction == 'debit' else 'From' }}</dt><dd class="col-7">{{ r.counterparty or '-' }}</dd>
+    <dt class="col-5 text-secondary fw-normal">Fee</dt><dd class="col-7">{{ r.fee|money }}</dd>
+    <dt class="col-5 text-secondary fw-normal">Total {{ 'debited' if tx.direction == 'debit' else 'credited' }}</dt><dd class="col-7 fw-bold">{{ r.total|money }}</dd>
+    <dt class="col-5 text-secondary fw-normal">Balance after</dt><dd class="col-7">{{ r.balance_after|money }}</dd>
+    <dt class="col-5 text-secondary fw-normal">Account</dt><dd class="col-7 mono">{{ tx.account.account_number|mask_account }}</dd>
+  </dl>
+  <div class="alert alert-secondary mt-4 mb-0 small"><i class="bi bi-flask me-1"></i>This is a simulated transaction. No real money moved.</div>
+  <div class="d-flex gap-2 mt-4 no-print"><button class="btn btn-outline-secondary flex-fill" data-print><i class="bi bi-printer me-1"></i>Print</button>
+    <a href="{{ url_for('banking.dashboard') }}" class="btn btn-primary flex-fill">Back to dashboard</a></div>
+</div></div>
+{% endblock %}

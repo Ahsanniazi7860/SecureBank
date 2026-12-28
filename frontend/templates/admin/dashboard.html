@@ -1,0 +1,19 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Overview{% endblock %}{% block page_id %}admin-dashboard{% endblock %}{% block page_title %}Security overview{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3" id="kpis">
+  {% for key, label, icon, color in [('users','Registered users','bi-people','#087DAB'),('active_sessions','Active sessions','bi-broadcast','#00D6B5'),('events','Security events','bi-bell','#7C8DB5'),('high','High-risk events','bi-exclamation-octagon','#E74C3C'),('medium','Medium-risk events','bi-exclamation-triangle','#F5A623'),('low_sessions','Low-risk sessions','bi-shield-check','#16A779')] %}
+  <div class="col-6 col-md-4 col-xl-2"><div class="card kpi card-body" style="--k:{{ color }}"><div class="stat-label"><i class="bi {{ icon }} me-1"></i>{{ label }}</div><div class="stat-value mt-1" data-kpi="{{ key }}">-</div></div></div>{% endfor %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">Risk distribution</h3></div><div class="card-body"><div style="position:relative;height:260px"><canvas id="c-dist" aria-label="Risk distribution"></canvas></div></div></div></div>
+  <div class="col-lg-8"><div class="card h-100"><div class="card-header"><h3 class="card-title">Security events timeline (14 days)</h3></div><div class="card-body"><div style="position:relative;height:260px"><canvas id="c-timeline" aria-label="Security events per day"></canvas></div></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">Normal vs anomalous activity</h3></div><div class="card-body"><div style="position:relative;height:250px"><canvas id="c-normal" aria-label="Normal versus anomalous"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">Session activity</h3></div><div class="card-body"><div style="position:relative;height:250px"><canvas id="c-sessions" aria-label="Sessions per day"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">Model evaluation <span class="badge bg-secondary-lt ms-1">synthetic test set</span></h3></div><div class="card-body"><div style="position:relative;height:250px"><canvas id="c-model" aria-label="Model evaluation metrics"></canvas></div></div></div></div>
+</div>
+<div class="card"><div class="card-header"><h3 class="card-title">Latest security events</h3><div class="card-actions"><a href="{{ url_for('admin.table_page', page='alerts') }}">All alerts</a></div></div>
+  <div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>Event</th><th>User</th><th>Type</th><th>Score</th><th>Category</th><th>Time</th></tr></thead><tbody id="recent-events"><tr><td colspan="6" class="text-secondary">Loading...</td></tr></tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base_app.html' %}
+{% block title %}Transactions{% endblock %}{% block page_id %}transactions{% endblock %}{% block page_title %}Transaction history{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/datatables/dataTables.bootstrap5.min.css') }}">{% endblock %}
+{% block content %}
+<div class="card mb-3"><div class="card-body"><form id="tx-filters" class="row g-2 align-items-end">
+  <div class="col-6 col-md-2"><label class="form-label mb-1">Account</label><select class="form-select" name="account_id"><option value="">All</option>{% for a in accounts %}<option value="{{ a.id }}">{{ a.account_type|title }} · {{ a.account_number[-4:] }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><label class="form-label mb-1">Type</label><select class="form-select" name="type"><option value="">All</option>
+    {% for v in ['own_transfer','bank_transfer','interbank_transfer','bill_payment','mobile_topup','qr_payment','card_purchase','deposit','savings_goal'] %}<option value="{{ v }}">{{ v|pretty }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><label class="form-label mb-1">Direction</label><select class="form-select" name="direction"><option value="">All</option><option value="debit">Money out</option><option value="credit">Money in</option></select></div>
+  <div class="col-6 col-md-2"><label class="form-label mb-1">From</label><input type="date" class="form-control" name="from"></div>
+  <div class="col-6 col-md-2"><label class="form-label mb-1">To</label><input type="date" class="form-control" name="to"></div>
+  <div class="col-6 col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Apply</button><button type="reset" id="tx-reset" class="btn btn-outline-secondary">Reset</button></div>
+</form></div></div>
+<div class="card"><div class="card-header"><h3 class="card-title">Transactions <span class="badge-sim badge ms-1">Simulated</span></h3><div class="card-actions"><button id="tx-export" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Export CSV</button></div></div>
+<div class="card-body"><div class="table-responsive"><table id="tx-table" class="table table-vcenter w-100"><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Account</th><th class="text-end">Amount</th><th>Status</th><th>Receipt</th></tr></thead><tbody></tbody></table></div></div></div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/datatables/dataTables.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/datatables/dataTables.bootstrap5.min.js') }}"></script>
+{% endblock %}

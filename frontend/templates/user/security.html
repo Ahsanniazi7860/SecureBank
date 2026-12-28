@@ -1,0 +1,40 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import empty %}
+{% block title %}Security centre{% endblock %}{% block page_id %}security{% endblock %}{% block page_title %}Security centre{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12"><div class="card"><div class="card-body d-flex flex-wrap gap-3 align-items-center">
+    <div class="me-auto" style="max-width:62ch"><h3 class="mb-1">Session protection is {{ 'on' if monitoring_on else 'off' }}</h3>
+      <div class="text-secondary small">Measures only timing: gaps between key presses and clicks, page changes and idle time. Never passwords, PINs or typed text. Records are kept up to {{ retention_days }} days. <a href="{{ url_for('main.privacy') }}">Privacy notice</a>{% if consent %}<br>Last decision: {{ consent.revoked_at|dt if consent.revoked_at else consent.decided_at|dt }} (version {{ consent.version }}){% endif %}</div></div>
+    <form method="post" action="{{ url_for('security.consent_update') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn {{ 'btn-outline-secondary' if monitoring_on else 'btn-primary' }}" name="action" value="{{ 'revoke' if monitoring_on else 'grant' }}">{{ 'Turn off' if monitoring_on else 'Turn on' }}</button></form>
+    <form method="post" action="{{ url_for('security.consent_update') }}" data-confirm="Delete your behaviour data?" data-confirm-text="This cannot be undone." data-confirm-btn="Delete"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete">
+      <button class="btn btn-outline-danger">Delete behaviour data</button></form>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-body text-center">
+    <h4>Live session risk</h4>
+    <div class="gauge-wrap">
+      <svg viewBox="0 0 200 115" width="100%" role="img" aria-label="Risk gauge"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#E9EEF6" stroke-width="16" stroke-linecap="round"/>
+        <path id="gauge-arc" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#16A779" stroke-width="16" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" style="transition:stroke-dashoffset .6s, stroke .3s"/></svg>
+      <div class="gauge-value"><div class="num"><span data-risk-score>0</span></div><div class="small text-secondary">out of 100</div></div>
+    </div>
+    <div class="my-3"><span data-risk-chip class="risk-chip risk-low">Low risk</span></div>
+    <p class="text-secondary small mb-3" id="risk-message">Your session looks normal.</p>
+    <div class="d-flex justify-content-center gap-3 small text-secondary"><span><i class="bi bi-circle-fill text-success"></i> Low &lt; {{ thresholds[0]|int }}</span><span><i class="bi bi-circle-fill text-warning"></i> Medium {{ thresholds[0]|int }}-{{ thresholds[1]|int - 1 }}</span><span><i class="bi bi-circle-fill text-danger"></i> High {{ thresholds[1]|int }}+</span></div>
+    <button class="btn btn-navy mt-3" data-open-verify id="sec-verify"><i class="bi bi-shield-lock me-1"></i>Verify my identity</button>
+    <p class="small text-secondary mt-3 mb-0">A prototype indicator, not a calibrated fraud probability. Unusual does not mean fraudulent.</p>
+  </div></div></div>
+  <div class="col-lg-7"><div class="card mb-3"><div class="card-header"><h3 class="card-title">{{ 'What this browser is measuring now' if monitoring_on else 'Nothing is being measured' }}</h3><div class="card-actions"><span class="pulse"></span></div></div><div class="card-body">
+    <p class="text-secondary small">Only these numbers are sent, as aggregated batches about every {{ behavior_batch_seconds }} seconds. No keys, text or passwords.</p>
+    <div class="row g-3" id="live-features">
+      {% for k, l, u in [('avg_typing_interval','Typing interval','ms'),('typing_variation','Typing variation','ms'),('avg_click_interval','Click interval','ms'),('navigation_frequency','Navigation','pages/min'),('idle_ratio','Idle share','ratio'),('interaction_frequency','Interactions','per min')] %}
+      <div class="col-6 col-md-4"><div class="stat-label">{{ l }}</div><div class="stat-value fs-3" data-live="{{ k }}">-</div><div class="small text-secondary">{{ u }}</div></div>{% endfor %}</div>
+    <div class="small text-secondary mt-3">Keys this window: <b data-live="key_count">0</b> · Clicks: <b data-live="click_count">0</b></div></div></div>
+  {% if simulator and monitoring_on %}<div class="card border-info"><div class="card-header"><h3 class="card-title"><i class="bi bi-flask me-1"></i>Demo tool: behaviour simulator</h3><div class="card-actions"><span class="badge bg-info-lt">Development only</span></div></div><div class="card-body">
+    <p class="text-secondary small">Sends <b>synthetic</b> behaviour through the real scoring pipeline (model, risk engine, database) so you can show each response during a presentation. Hidden when the app runs in production mode.</p>
+    <div class="d-flex flex-wrap gap-2"><button class="btn btn-outline-success" data-sim="normal">Simulate normal</button><button class="btn btn-outline-warning" data-sim="moderate">Simulate unusual</button><button class="btn btn-outline-danger" data-sim="severe">Simulate bot-like</button></div>
+    <div class="small text-secondary mt-2" id="sim-result"></div></div></div>{% endif %}</div>
+  <div class="col-12"><div class="card"><div class="card-header"><h3 class="card-title">Your recent security events</h3></div><div class="card-body">
+    {% for e in events %}<div class="d-flex gap-3 py-2 border-bottom"><span class="timeline-dot dot-{{ e.risk_category }}"></span><div class="flex-fill"><div class="fw-semibold">{{ e.event_type|pretty }} <span class="text-secondary fw-normal">· score {{ e.risk_score|round|int }}</span></div><div class="small text-secondary">{{ e.details }}</div></div><div class="small text-secondary text-nowrap">{{ e.event_timestamp|dt }}</div></div>
+    {% else %}{{ empty('bi-shield-check','No security events','Your sessions have looked normal so far.') }}{% endfor %}</div></div></div>
+</div>
+{% endblock %}

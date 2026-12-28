@@ -1,0 +1,28 @@
+{% extends 'base_app.html' %}{% from 'macros.html' import account_select, empty %}
+{% block title %}QR payments{% endblock %}{% block page_id %}qr{% endblock %}{% block page_title %}QR payments{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><h3 class="card-title">My payment QR</h3></div><div class="card-body text-center">
+    <div class="qr-box"><img src="{{ url_for('banking.qr_mine') }}" alt="Your personal {{ brand }} payment QR code"></div>
+    <div class="fw-semibold mt-3">{{ current_user.display_name }}</div><div class="small text-secondary">Anyone on {{ brand }} can scan this to pay you.</div>
+    <button class="btn btn-outline-secondary btn-sm mt-3" id="copy-qr" data-payload="{{ my_payload }}"><i class="bi bi-clipboard me-1"></i>Copy QR text</button></div></div></div>
+  <div class="col-lg-8"><div class="card h-100"><div class="card-header"><h3 class="card-title">Scan and pay</h3></div><div class="card-body">
+    <div id="qr-step-1">
+      <div class="scanner mb-3" style="max-width:420px"><div class="text-center position-relative" style="z-index:1"><i class="bi bi-qr-code-scan fs-1"></i><div class="small mt-1">Simulated scanner</div></div></div>
+      <p class="text-secondary">No camera is used. Pick a demo merchant code below to "scan" it, or paste QR text copied from another user.</p>
+      <div class="row g-2 mb-3">{% for m in merchants %}<div class="col-6 col-md-3"><button type="button" class="btn btn-outline-secondary w-100 h-100 p-2" data-scan="{{ m.payload }}"><img src="{{ url_for('banking.qr_merchant', mid=m.id) }}" width="86" height="86" alt="QR for {{ m.name }}"><div class="small fw-semibold mt-1">{{ m.name }}</div></button></div>{% endfor %}</div>
+      <div class="input-group"><input class="form-control mono" id="qr-paste" placeholder="Paste QR text (SBAI1|...)" autocomplete="off"><button class="btn btn-primary" id="qr-paste-go">Scan text</button></div>
+    </div>
+    <div id="qr-step-2" hidden>
+      <div class="alert alert-success d-flex align-items-center gap-2"><i class="bi bi-check-circle fs-4"></i><div>QR verified. Paying <b id="qr-target"></b><div class="small" id="qr-kind"></div></div></div>
+      <div class="row g-3"><div class="col-md-6"><label class="form-label" for="qr-amount">Amount (PKR)</label><input class="form-control" id="qr-amount" inputmode="decimal" autocomplete="off"></div>
+        <div class="col-md-6"><label class="form-label" for="qr-account">Pay from</label>{{ account_select('qr-account', accounts) }}</div></div>
+      <div class="d-flex gap-2 mt-3"><button class="btn btn-outline-secondary" id="qr-cancel">Cancel</button><button class="btn btn-primary flex-fill" id="qr-pay"><i class="bi bi-lock me-1"></i>Confirm with PIN</button></div>
+    </div>
+  </div></div></div>
+  <div class="col-12"><div class="card"><div class="card-header"><h3 class="card-title">QR payment history</h3></div>
+    {% if history %}<div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>Date</th><th>Description</th><th class="text-end">Amount</th><th>Receipt</th></tr></thead><tbody>
+      {% for t in history %}<tr><td>{{ t.created_at|dt }}</td><td>{{ t.description }}</td><td class="text-end">{{ t.amount|money }}</td><td><a href="{{ url_for('banking.receipt', reference=t.reference) }}">{{ t.reference }}</a></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="card-body">{{ empty('bi-qr-code','No QR payments yet','Scan a code to make your first payment.') }}</div>{% endif %}</div></div>
+</div>
+{% endblock %}
